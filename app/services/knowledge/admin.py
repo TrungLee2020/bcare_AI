@@ -78,7 +78,7 @@ async def import_workbook(db: AsyncSession, parsed: ParsedSheet, *, actor: str, 
     db_sources = {s.id: s for s in (await db.scalars(select(KbSource))).all()}
 
     # Bộ để validate: phần đang có trong DB (bản mới nhất), đè bằng phần trong file.
-    ks = _knowledge({ref: v.content for ref, v in latest.items()}, {sid: _source_dict(s) for sid, s in db_sources.items()})
+    ks = _knowledge({ref: v.content for ref, v in latest.items()}, {sid: source_dict(s) for sid, s in db_sources.items()})
     ks.symptoms.update(parsed.knowledge.symptoms)
     ks.red_flags.update(parsed.knowledge.red_flags)
     ks.sources.update(parsed.knowledge.sources)
@@ -107,7 +107,7 @@ async def import_workbook(db: AsyncSession, parsed: ParsedSheet, *, actor: str, 
     new_sources: list[SourceRecord] = []
     for sid, raw in parsed.knowledge.sources.items():
         record = SourceRecord.model_validate(raw)
-        if sid not in db_sources or _source_dict(db_sources[sid]) != record.model_dump(mode="json"):
+        if sid not in db_sources or source_dict(db_sources[sid]) != record.model_dump(mode="json"):
             result.sources_changed.append(sid)
             new_sources.append((sid, record))
 
@@ -254,7 +254,7 @@ async def _check_published_set(db: AsyncSession, changes: dict[ItemRef, dict | N
             contents.pop(ref, None)
         else:
             contents[ref] = content
-    sources = {s.id: _source_dict(s) for s in (await db.scalars(select(KbSource))).all()}
+    sources = {s.id: source_dict(s) for s in (await db.scalars(select(KbSource))).all()}
     if issues := validate(_knowledge(contents, sources)):
         raise PublishError(f"không publish được: {len(issues)} lỗi", [str(i) for i in issues])
 
@@ -267,7 +267,7 @@ def _knowledge(contents: dict[ItemRef, dict], sources: dict[str, dict]) -> Knowl
     )
 
 
-def _source_dict(s: KbSource) -> dict:
+def source_dict(s: KbSource) -> dict:
     return {"title": s.title, "url": s.url, "license": s.license, "use": s.use, "accessed_at": s.accessed_at.isoformat()}
 
 

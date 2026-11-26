@@ -237,6 +237,12 @@ class Settings(BaseSettings):
     # làm rõ hay nới bán kính không phải gọi model lại.
     facility_interpret_cache_seconds: int = 24 * 3600
 
+    # Kho kiến thức triệu chứng do bác sĩ duyệt (app/services/knowledge/).
+    # Tắt thì không đọc DB và mọi tra cứu trả None. Bản vừa publish được dùng
+    # chậm nhất sau KB_REFRESH_SECONDS.
+    kb_enabled: bool = False
+    kb_refresh_seconds: int = 300
+
     # Rollout dần
     rollout_enabled: bool = True
     # % user được bật, chia theo hash của user_id. 0 = chỉ allowlist.

@@ -191,11 +191,11 @@ Một hàm dùng chung cho import, publish, loader và pytest. Trả về danh s
 
 ## 8. Loader (`app/services/knowledge/store.py`)
 
-- Lúc khởi động và sau mỗi `KB_REFRESH_SECONDS` (mặc định 300): đọc các bản đang publish, validate từng item, dựng snapshot bất biến trong bộ nhớ.
-- Item không hợp lệ, hoặc triệu chứng trỏ tới red flag không có trong snapshot, thì bị bỏ riêng item đó; ghi log `kb_item_skipped kind=… key=… reason=…` và metric.
-- Đọc DB lỗi thì giữ snapshot cũ; ghi log `kb_refresh_failed` và metric. Khởi động mà chưa đọc được thì snapshot rỗng, service vẫn chạy.
-- API: `get_symptom(key, age_group) -> SymptomKnowledge | None` (đã gộp `age_overrides`, red flag đã resolve sẵn), `snapshot_version` (`max(published_at)`) để ghi log.
-- Cờ `KB_ENABLED` (mặc định `false`). Spec này chưa có luồng nào gọi loader.
+- Làm mới kiểu "lười", giống `app/services/facility/facilities.py`: lượt đọc đầu tiên sau khi snapshot quá `KB_REFRESH_SECONDS` (mặc định 300) thì đọc lại toàn bộ bản đang publish, validate, dựng snapshot bất biến. Không có tác vụ nền, không phải sửa `lifespan`.
+- Item không hợp lệ thì bị bỏ riêng item đó, lặp cho tới khi phần còn lại hợp lệ với nhau (bỏ red flag thì kéo theo triệu chứng trỏ tới nó). Mỗi item bị bỏ: log `kb_item_skipped kind=… key=… reason=…` và metric `kb_item_skipped`.
+- Đọc DB lỗi thì giữ snapshot cũ và thử lại sau một chu kỳ; log và metric `kb_refresh_failed`. Lần đầu đã lỗi thì kho rỗng. Loader không bao giờ ném lỗi ra người gọi.
+- API: `get_symptom(key, age_group) -> SymptomKnowledge | None` (đã gộp `age_overrides`, đã lọc red flag theo `age_groups`, đã thay id red flag và nguồn bằng nội dung) và `get()` trả snapshot. `Snapshot.version` là id lớn nhất trong `kb_audit_log` lúc đọc: mọi approve / rollback / retire đều thêm một dòng, nên giá trị này cho biết đang dùng trạng thái nào. (Không dùng `max(published_at)` vì retire xoá `published_at`.)
+- Cờ `KB_ENABLED` (mặc định `false`): tắt thì không đọc DB, mọi tra cứu trả `None`. Spec này chưa có luồng nào gọi loader.
 - Làm mới ngay khi publish (qua Redis pub/sub) để sau; trễ 5 phút là chấp nhận được.
 
 ## 9. Cần chốt
