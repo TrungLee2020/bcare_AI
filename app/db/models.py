@@ -19,6 +19,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
@@ -179,3 +180,117 @@ class HealthDocumentExtraction(Base):
     )
 
     __table_args__ = (Index("idx_health_document_extractions_document", "document_id", "id"),)
+
+
+# Kho kiến thức triệu chứng (docs/superpowers/specs/2026-11-26-symptom-knowledge-base-design.md).
+# Nội dung do bác sĩ viết, nhập qua scripts/kb_import.py, publish qua scripts/kb_publish.py.
+KB_KINDS = ("symptom", "red_flag")
+KB_VERSION_STATUSES = ("draft", "approved", "rejected")
+KB_SOURCE_USES = ("reference", "adapted")
+KB_AUDIT_ACTIONS = ("import", "approve", "reject", "publish", "rollback", "retire")
+
+
+class KbItem(Base):
+    """Một triệu chứng hoặc một red flag. Bản đang dùng là published_version;
+    NULL = chưa publish hoặc đã gỡ. Quay lại bản cũ chỉ đổi con trỏ này."""
+
+    __tablename__ = "kb_items"
+
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    # Triệu chứng: key trong symptom_tags.json / extra_symptoms.json.
+    # Red flag: id dạng rf_<tên>.
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    published_version: Mapped[int | None] = mapped_column(Integer)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    published_by: Mapped[str | None] = mapped_column(String(128))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (CheckConstraint("kind IN ('symptom', 'red_flag')", name="ck_kb_items_kind"),)
+
+
+class KbItemVersion(Base):
+    """Mọi phiên bản của một item. Chỉ thêm, không sửa nội dung, không xoá."""
+
+    __tablename__ = "kb_item_versions"
+
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Cấu trúc theo kind: app/services/knowledge/schemas.py
+    content: Mapped[dict] = mapped_column(JsonType, nullable=False)
+    # sha256 của content đã chuẩn hoá: import lại đúng nội dung cũ thì không sinh bản mới.
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    author: Mapped[str] = mapped_column(String(128), nullable=False)
+    reviewer: Mapped[str | None] = mapped_column(String(128))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Nơi nhập: tên file xlsx, tab, dòng.
+    origin: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["kind", "key"], ["kb_items.kind", "kb_items.key"], name="fk_kb_item_versions_item"
+        ),
+        CheckConstraint(
+            "status IN ('draft', 'approved', 'rejected')", name="ck_kb_item_versions_status"
+        ),
+        CheckConstraint(
+            "status <> 'approved' OR (reviewer IS NOT NULL AND reviewed_at IS NOT NULL)",
+            name="ck_kb_item_versions_approved_reviewed",
+        ),
+    )
+
+
+class KbSource(Base):
+    """Nguồn tham khảo. use=adapted chỉ hợp lệ khi license cho dùng thương mại
+    và cho phái sinh (validator kiểm, DB không kiểm license)."""
+
+    __tablename__ = "kb_sources"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    url: Mapped[str] = mapped_column(Text, nullable=False)
+    license: Mapped[str] = mapped_column(String(32), nullable=False)
+    use: Mapped[str] = mapped_column(String(16), nullable=False)
+    accessed_at: Mapped[date] = mapped_column(Date, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    __table_args__ = (CheckConstraint("use IN ('reference', 'adapted')", name="ck_kb_sources_use"),)
+
+
+class KbAuditLog(Base):
+    """Ai làm gì với item nào, lúc nào. Chỉ thêm dòng."""
+
+    __tablename__ = "kb_audit_log"
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    )
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    actor: Mapped[str] = mapped_column(String(128), nullable=False)
+    action: Mapped[str] = mapped_column(String(16), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    key: Mapped[str] = mapped_column(String(64), nullable=False)
+    version: Mapped[int | None] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (
+        CheckConstraint(
+            "action IN ('import', 'approve', 'reject', 'publish', 'rollback', 'retire')",
+            name="ck_kb_audit_log_action",
+        ),
+        Index("idx_kb_audit_log_item", "kind", "key", "id"),
+    )
