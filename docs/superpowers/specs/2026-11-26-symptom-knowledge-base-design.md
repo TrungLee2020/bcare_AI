@@ -155,7 +155,12 @@ Google Sheet (bác sĩ soạn) → tải về .xlsx
   → loader trong service   nạp bản đang publish vào bộ nhớ
 ```
 
-**Mẫu Sheet**: 5 tab `symptoms`, `red_flags`, `symptom_links` (red flag và escalation của từng triệu chứng, theo nhóm tuổi), `questions` (mỗi dòng một lựa chọn), `sources`. Các cột key, urgency, emergency_kind, license, use có dropdown. File mẫu `.xlsx` sinh bằng script, nằm trong repo.
+**Mẫu Sheet**: 5 tab `symptoms`, `red_flags`, `symptom_links` (red flag và escalation của từng triệu chứng, theo nhóm tuổi), `questions` (mỗi dòng một lựa chọn), `sources`. Tên cột định nghĩa ở `COLUMNS` trong `app/services/knowledge/sheet.py`. Các cột key, urgency, emergency_kind, age_group, license, use có dropdown. File mẫu sinh bằng `python -m scripts.kb_template kb_mau.xlsx`, kèm tab `huong_dan` (cách soạn) và `danh_muc` (60 key triệu chứng, license). Không lưu file mẫu trong repo để danh mục key luôn khớp `symptom_tags.json` / `extra_symptoms.json`.
+
+- Ô danh sách (từ khoá, câu thử, tự chăm sóc, nguồn): các mục cách nhau bằng `;` hoặc xuống dòng.
+- `red_flags.age_groups`: `all` / `adult` / `child`. `symptom_links.age_group`: `all` / `child` (để trống = `all`).
+- Cột thêm (ghi chú của bác sĩ) và tab khác bị bỏ qua.
+- Lỗi được báo theo ô gốc (`symptom_links!3`), kể cả lỗi validate. Lỗi nằm ở item chỉ có trong DB thì ghi `DB`.
 
 **`kb_import.py --xlsx <file> [--dry-run]`**
 - Đọc file `.xlsx` tải về, không gọi Google API, nên không phải giữ credential trên server.
