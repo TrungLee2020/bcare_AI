@@ -175,12 +175,13 @@ Google Sheet (bác sĩ soạn) → tải về .xlsx
 Một hàm dùng chung cho import, publish, loader và pytest. Trả về danh sách lỗi; không ném lỗi ở lỗi đầu tiên.
 
 - Key triệu chứng thuộc 60 key trong `symptom_tags.json` và `extra_symptoms.json`. Id red flag khớp `^rf_[a-z0-9_]+$`. Id escalation và câu hỏi không trùng nhau trong cùng một triệu chứng.
-- `leads_to` trỏ tới red flag hoặc escalation của chính triệu chứng đó, tính cả phần trong `age_overrides`.
-- `urgency` thuộc enum. Escalation không được là `emergency`. Red flag chỉ được là `emergency` hoặc `same_day`.
-- `emergency_kind` thuộc `EMERGENCY_KINDS` hoặc `null`.
+- `leads_to` trỏ tới red flag hoặc escalation trong **phần chung** của chính triệu chứng đó, không trỏ vào phần chỉ có trong `age_overrides`. Câu hỏi dùng chung cho mọi nhóm tuổi, nên red flag được trỏ tới phải áp dụng cho cả `adult` lẫn `child`.
+- Red flag thêm riêng cho trẻ (`red_flags_add`) phải có `child` trong `age_groups`.
+- `urgency` thuộc enum. Escalation và `default_urgency` không được là `emergency`. Red flag chỉ được là `emergency` hoặc `same_day`.
+- `emergency_kind` thuộc `EMERGENCY_KINDS` hoặc `null`, và chỉ khác `null` khi `urgency` là `emergency`.
 - Mỗi câu trong `test_phrases`, sau khi `normalize`, chứa ít nhất một cụm trong `keywords_unaccented` của chính red flag đó. Khi kho được nối vào bước dò cấp cứu (spec sau), test sẽ chạy các câu này qua bộ dò thật.
-- Mọi id nguồn đều tồn tại; mỗi item có ít nhất một nguồn; nguồn `adapted` không được có license NC, ND hoặc `proprietary`.
-- Không có liều thuốc trong `self_care` và `see_doctor_if`: chặn mẫu số đi với đơn vị (`mg`, `ml`, `g`, `viên`, `gói`, `lần/ngày`).
+- Mọi id nguồn đều tồn tại; mỗi item có ít nhất một nguồn. `license` phải nằm trong danh sách đã biết (`KNOWN_LICENSES` trong `validate.py`), để gõ sai không lọt qua. Nguồn `adapted` chỉ được dùng license cho thương mại và cho phái sinh (`ADAPTABLE_LICENSES`). `vn-legal-doc` chưa nằm trong danh sách này cho tới khi pháp chế xác nhận (mục 9, câu 6).
+- Không có liều thuốc trong `self_care` và `see_doctor_if`: chặn số đi với đơn vị thuốc (`mg`, `mcg`, `ml`, `g`, `IU`, `viên`, `gói`, `ống`, `giọt`). Không chặn `lần/ngày`, vì "tiêu chảy hơn 3 lần/ngày" là tiêu chí đi khám chứ không phải liều.
 - Không có markdown, và độ dài nằm trong giới hạn ở mục 5.
 
 ## 8. Loader (`app/services/knowledge/store.py`)
