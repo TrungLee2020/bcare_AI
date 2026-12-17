@@ -143,15 +143,20 @@ def urgent_question(text: str) -> bool:
 
 def with_emergency_lead(question: str, answer: ChatAnswer) -> ChatAnswer:
     """Câu hỏi cấp cứu mà câu đầu câu trả lời chưa bảo đi cấp cứu → chèn câu đó
-    lên đầu và bật should_see_doctor. Không đụng phần còn lại."""
+    lên đầu và bật should_see_doctor. Không đụng phần còn lại.
+
+    Câu trả lời là Markdown (system_v10): câu chèn là một đoạn in đậm riêng,
+    cách phần sau một dòng trống — nối liền bằng dấu cách thì câu trả lời mở
+    đầu bằng danh sách thành "…ngay. - Ý một" và App hiển thị vỡ dòng."""
     if not urgent_question(question):
         return answer
-    first = re.split(r"(?<=[.!?:])\s+", answer.answer.strip(), maxsplit=1)[0]
+    # Ranh giới câu đầu: dấu kết câu hoặc xuống dòng (dòng đầu là một ý riêng).
+    first = re.split(r"(?<=[.!?:])\s+|\n", answer.answer.strip(), maxsplit=1)[0]
     if _EMERGENCY_ACTION.search(normalize(first)):
         return answer if answer.should_see_doctor else answer.model_copy(update={"should_see_doctor": True})
     metrics.incr("emergency_lead_added")
     return answer.model_copy(
-        update={"answer": f"{EMERGENCY_LEAD} {answer.answer.strip()}", "should_see_doctor": True}
+        update={"answer": f"**{EMERGENCY_LEAD}**\n\n{answer.answer.strip()}", "should_see_doctor": True}
     )
 
 
