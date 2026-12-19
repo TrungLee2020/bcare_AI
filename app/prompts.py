@@ -77,6 +77,7 @@ RESERVED_TAGS = (
     "document_data",
     "report_data",
     "symptom_text",
+    "term_hints",
     "system",
     "assistant",
     "user",

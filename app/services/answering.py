@@ -10,7 +10,7 @@ from app.config import settings
 from app.db.repository import ConversationContext
 from app.schemas import ChatAnswer, ChatRequestMessage, ChatResponseMessage
 from app import metrics
-from app.services import cost, input_filter, openai_client, output_validator
+from app.services import cost, glossary, input_filter, openai_client, output_validator
 
 logger = logging.getLogger(__name__)
 
@@ -93,8 +93,15 @@ async def answer_question(
         metrics.incr("document_context_dropped")
         document_context = None
 
+    hints = glossary.hints_for(message.content)
+    if hints:
+        logger.info(
+            "glossary request_id=%s terms=%s version=%s", message.request_id, hints.term_ids, hints.version
+        )
+
     generation = await openai_client.generate(
-        message.content, version, context, model, health_context, document_context
+        message.content, version, context, model, health_context, document_context,
+        hints.text if hints else None,
     )
     usage = cost.record(generation.usage, model)
 

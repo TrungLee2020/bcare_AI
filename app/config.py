@@ -102,6 +102,12 @@ class Settings(BaseSettings):
     chat_disclaimer_in_app: bool = False
     # Chặn câu trả lời dài bất thường (dấu hiệu model lan man hoặc bị dẫn dắt)
     answer_max_chars: int = 2000
+    # Bảng thuật ngữ Anh–Việt (app/glossary_data/glossary.json): dò từ tiếng Anh
+    # trong câu hỏi, đưa nghĩa đã duyệt vào prompt. INCLUDE_DRAFTS chỉ để đo trên
+    # máy dev (dùng cả mục chưa duyệt), không bật trên server.
+    glossary_enabled: bool = False
+    glossary_include_drafts: bool = False
+    glossary_max_terms: int = 8
 
     # Postgres (lịch sử chat)
     database_url: str = "postgresql+asyncpg://bcare:bcare@localhost:5432/bcare"

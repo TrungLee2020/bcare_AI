@@ -1,0 +1,1357 @@
+{
+ "version": "2026-12-19",
+ "terms": [
+  {
+   "id": "positive",
+   "en": [
+    "positive"
+   ],
+   "senses": [
+    {
+     "vi": "dương tính",
+     "when": "kết quả xét nghiệm"
+    }
+   ],
+   "not": [
+    "tích cực"
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "negative",
+   "en": [
+    "negative"
+   ],
+   "senses": [
+    {
+     "vi": "âm tính",
+     "when": "kết quả xét nghiệm"
+    }
+   ],
+   "not": [
+    "tiêu cực"
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "test",
+   "en": [
+    "test",
+    "lab test",
+    "blood test"
+   ],
+   "senses": [
+    {
+     "vi": "xét nghiệm",
+     "when": "khám, kiểm tra y tế"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "fasting",
+   "en": [
+    "fast",
+    "fasting"
+   ],
+   "senses": [
+    {
+     "vi": "nhịn ăn",
+     "when": "trước xét nghiệm, phẫu thuật"
+    }
+   ],
+   "not": [
+    "nhanh"
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "fasting_glucose",
+   "en": [
+    "fasting glucose",
+    "fasting blood sugar",
+    "FBS"
+   ],
+   "senses": [
+    {
+     "vi": "đường huyết lúc đói"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "scan",
+   "en": [
+    "scan"
+   ],
+   "senses": [
+    {
+     "vi": "chụp CT, chụp MRI hoặc siêu âm",
+     "when": "tuỳ chỉ định của bác sĩ"
+    }
+   ],
+   "not": [
+    "quét"
+   ],
+   "domain": "imaging",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "ct_scan",
+   "en": [
+    "CT",
+    "CT scan",
+    "CAT scan"
+   ],
+   "senses": [
+    {
+     "vi": "chụp cắt lớp vi tính (CT)"
+    }
+   ],
+   "domain": "imaging",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "mri",
+   "en": [
+    "MRI",
+    "MRI scan"
+   ],
+   "senses": [
+    {
+     "vi": "chụp cộng hưởng từ (MRI)"
+    }
+   ],
+   "domain": "imaging",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "ultrasound",
+   "en": [
+    "ultrasound",
+    "sonogram"
+   ],
+   "senses": [
+    {
+     "vi": "siêu âm"
+    }
+   ],
+   "domain": "imaging",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "x_ray",
+   "en": [
+    "x-ray",
+    "xray"
+   ],
+   "senses": [
+    {
+     "vi": "chụp X-quang"
+    }
+   ],
+   "domain": "imaging",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "checkup",
+   "en": [
+    "checkup",
+    "check-up",
+    "check up",
+    "health check",
+    "medical checkup"
+   ],
+   "senses": [
+    {
+     "vi": "khám sức khoẻ định kỳ"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "check",
+   "en": [
+    "check"
+   ],
+   "senses": [
+    {
+     "vi": "khám, kiểm tra",
+     "when": "sức khoẻ"
+    },
+    {
+     "vi": "đo",
+     "when": "huyết áp, đường huyết"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "mass",
+   "en": [
+    "mass"
+   ],
+   "senses": [
+    {
+     "vi": "khối",
+     "when": "trên phim chụp, siêu âm, khi khám"
+    }
+   ],
+   "not": [
+    "khối lượng"
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "lesion",
+   "en": [
+    "lesion"
+   ],
+   "senses": [
+    {
+     "vi": "tổn thương"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "nodule",
+   "en": [
+    "nodule"
+   ],
+   "senses": [
+    {
+     "vi": "nốt"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "benign",
+   "en": [
+    "benign"
+   ],
+   "senses": [
+    {
+     "vi": "lành tính"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "malignant",
+   "en": [
+    "malignant"
+   ],
+   "senses": [
+    {
+     "vi": "ác tính"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "culture",
+   "en": [
+    "culture"
+   ],
+   "senses": [
+    {
+     "vi": "nuôi cấy",
+     "when": "vi khuẩn, nấm trong xét nghiệm"
+    }
+   ],
+   "not": [
+    "văn hoá"
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "murmur",
+   "en": [
+    "murmur",
+    "heart murmur"
+   ],
+   "senses": [
+    {
+     "vi": "tiếng thổi ở tim"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "normal_range",
+   "en": [
+    "normal range",
+    "reference range"
+   ],
+   "senses": [
+    {
+     "vi": "khoảng bình thường"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "stroke",
+   "en": [
+    "stroke",
+    "brain attack",
+    "CVA",
+    "cerebrovascular accident"
+   ],
+   "senses": [
+    {
+     "vi": "đột quỵ (tai biến mạch máu não)"
+    }
+   ],
+   "not": [
+    "cú đánh",
+    "nét bút"
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "heart_attack",
+   "en": [
+    "heart attack",
+    "myocardial infarction"
+   ],
+   "senses": [
+    {
+     "vi": "nhồi máu cơ tim"
+    }
+   ],
+   "not": [
+    "tấn công"
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "panic_attack",
+   "en": [
+    "panic attack"
+   ],
+   "senses": [
+    {
+     "vi": "cơn hoảng loạn"
+    }
+   ],
+   "not": [
+    "tấn công"
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "asthma_attack",
+   "en": [
+    "asthma attack"
+   ],
+   "senses": [
+    {
+     "vi": "cơn hen"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "shock",
+   "en": [
+    "shock"
+   ],
+   "senses": [
+    {
+     "vi": "sốc phản vệ",
+     "when": "sau tiêm thuốc, ăn, côn trùng đốt: cấp cứu"
+    },
+    {
+     "vi": "sốc",
+     "when": "tình trạng tụt huyết áp nặng"
+    }
+   ],
+   "not": [
+    "bất ngờ"
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "high_blood_pressure",
+   "en": [
+    "high blood pressure",
+    "hypertension"
+   ],
+   "senses": [
+    {
+     "vi": "huyết áp cao, tăng huyết áp"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "low_blood_pressure",
+   "en": [
+    "low blood pressure",
+    "hypotension"
+   ],
+   "senses": [
+    {
+     "vi": "huyết áp thấp"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "blood_sugar",
+   "en": [
+    "blood sugar",
+    "blood glucose"
+   ],
+   "senses": [
+    {
+     "vi": "đường huyết"
+    }
+   ],
+   "domain": "test",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "depression",
+   "en": [
+    "depression"
+   ],
+   "senses": [
+    {
+     "vi": "trầm cảm"
+    }
+   ],
+   "not": [
+    "suy thoái"
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "anxiety",
+   "en": [
+    "anxiety",
+    "anxiety disorder"
+   ],
+   "senses": [
+    {
+     "vi": "rối loạn lo âu"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "common_cold",
+   "en": [
+    "cold",
+    "common cold"
+   ],
+   "senses": [
+    {
+     "vi": "cảm lạnh",
+     "when": "bệnh"
+    }
+   ],
+   "not": [
+    "lạnh"
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "flu",
+   "en": [
+    "flu",
+    "influenza"
+   ],
+   "senses": [
+    {
+     "vi": "cúm"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "discharge",
+   "en": [
+    "discharge"
+   ],
+   "senses": [
+    {
+     "vi": "dịch tiết, khí hư",
+     "when": "vùng kín, vết thương, tai"
+    },
+    {
+     "vi": "xuất viện",
+     "when": "rời bệnh viện"
+    }
+   ],
+   "domain": "symptom",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "tender",
+   "en": [
+    "tender",
+    "tenderness"
+   ],
+   "senses": [
+    {
+     "vi": "đau khi ấn"
+    }
+   ],
+   "domain": "symptom",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "acute",
+   "en": [
+    "acute"
+   ],
+   "senses": [
+    {
+     "vi": "cấp tính"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "chronic",
+   "en": [
+    "chronic"
+   ],
+   "senses": [
+    {
+     "vi": "mạn tính"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "labor",
+   "en": [
+    "labor",
+    "labour"
+   ],
+   "senses": [
+    {
+     "vi": "chuyển dạ",
+     "when": "sinh con"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "side_effect",
+   "en": [
+    "side effect"
+   ],
+   "senses": [
+    {
+     "vi": "tác dụng phụ"
+    }
+   ],
+   "domain": "drug",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "type_2",
+   "en": [
+    "type 2",
+    "type II"
+   ],
+   "senses": [
+    {
+     "vi": "tuýp 2"
+    }
+   ],
+   "domain": "disease",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "admission",
+   "en": [
+    "admission",
+    "hospital admission"
+   ],
+   "senses": [
+    {
+     "vi": "nhập viện"
+    }
+   ],
+   "domain": "hospital",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "inpatient",
+   "en": [
+    "inpatient"
+   ],
+   "senses": [
+    {
+     "vi": "nội trú"
+    }
+   ],
+   "domain": "hospital",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "outpatient",
+   "en": [
+    "outpatient"
+   ],
+   "senses": [
+    {
+     "vi": "ngoại trú"
+    }
+   ],
+   "domain": "hospital",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "icu",
+   "en": [
+    "ICU",
+    "intensive care unit"
+   ],
+   "senses": [
+    {
+     "vi": "khoa hồi sức tích cực (ICU)"
+    }
+   ],
+   "domain": "hospital",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "emergency_room",
+   "en": [
+    "ER",
+    "emergency room"
+   ],
+   "senses": [
+    {
+     "vi": "khoa cấp cứu"
+    }
+   ],
+   "domain": "hospital",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "telehealth",
+   "en": [
+    "telehealth",
+    "telemedicine"
+   ],
+   "senses": [
+    {
+     "vi": "khám từ xa"
+    }
+   ],
+   "domain": "hospital",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "claim",
+   "en": [
+    "claim",
+    "insurance claim"
+   ],
+   "senses": [
+    {
+     "vi": "yêu cầu bồi thường",
+     "when": "bảo hiểm"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "coverage",
+   "en": [
+    "cover",
+    "coverage",
+    "covered"
+   ],
+   "senses": [
+    {
+     "vi": "chi trả, phạm vi bảo hiểm",
+     "when": "bảo hiểm"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "premium",
+   "en": [
+    "premium"
+   ],
+   "senses": [
+    {
+     "vi": "phí bảo hiểm",
+     "when": "bảo hiểm"
+    }
+   ],
+   "not": [
+    "cao cấp"
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "deductible",
+   "en": [
+    "deductible"
+   ],
+   "senses": [
+    {
+     "vi": "mức miễn thường (khoản tự chịu)"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "copay",
+   "en": [
+    "co-pay",
+    "copay",
+    "co-payment",
+    "copayment",
+    "coinsurance"
+   ],
+   "senses": [
+    {
+     "vi": "đồng chi trả"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "rider",
+   "en": [
+    "rider"
+   ],
+   "senses": [
+    {
+     "vi": "sản phẩm bổ trợ (quyền lợi mua kèm hợp đồng chính)",
+     "when": "bảo hiểm"
+    }
+   ],
+   "not": [
+    "người lái"
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "policy",
+   "en": [
+    "insurance policy",
+    "policy"
+   ],
+   "senses": [
+    {
+     "vi": "hợp đồng bảo hiểm",
+     "when": "bảo hiểm"
+    }
+   ],
+   "not": [
+    "chính sách"
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "benefit",
+   "en": [
+    "benefit",
+    "benefits"
+   ],
+   "senses": [
+    {
+     "vi": "quyền lợi",
+     "when": "bảo hiểm"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "exclusion",
+   "en": [
+    "exclusion",
+    "exclusions"
+   ],
+   "senses": [
+    {
+     "vi": "điều khoản loại trừ",
+     "when": "bảo hiểm"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "waiting_period",
+   "en": [
+    "waiting period"
+   ],
+   "senses": [
+    {
+     "vi": "thời gian chờ"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "pre_existing",
+   "en": [
+    "pre-existing condition",
+    "preexisting condition"
+   ],
+   "senses": [
+    {
+     "vi": "bệnh có sẵn"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "beneficiary",
+   "en": [
+    "beneficiary"
+   ],
+   "senses": [
+    {
+     "vi": "người thụ hưởng"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "sum_insured",
+   "en": [
+    "sum insured",
+    "coverage limit",
+    "benefit limit"
+   ],
+   "senses": [
+    {
+     "vi": "số tiền bảo hiểm, hạn mức"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "direct_billing",
+   "en": [
+    "direct billing",
+    "cashless"
+   ],
+   "senses": [
+    {
+     "vi": "bảo lãnh viện phí"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "reimbursement",
+   "en": [
+    "reimbursement"
+   ],
+   "senses": [
+    {
+     "vi": "bồi thường sau khi tự thanh toán"
+    }
+   ],
+   "domain": "insurance",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "stress",
+   "en": [
+    "stress"
+   ],
+   "senses": [
+    {
+     "vi": "căng thẳng"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "online",
+   "en": [
+    "online"
+   ],
+   "senses": [
+    {
+     "vi": "trực tuyến"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "app",
+   "en": [
+    "app"
+   ],
+   "senses": [
+    {
+     "vi": "ứng dụng"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "website",
+   "en": [
+    "website"
+   ],
+   "senses": [
+    {
+     "vi": "trang web"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "healthy",
+   "en": [
+    "healthy"
+   ],
+   "senses": [
+    {
+     "vi": "lành mạnh, khoẻ mạnh"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "exercise",
+   "en": [
+    "exercise",
+    "workout"
+   ],
+   "senses": [
+    {
+     "vi": "tập thể dục"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "meditation",
+   "en": [
+    "meditation"
+   ],
+   "senses": [
+    {
+     "vi": "thiền"
+    }
+   ],
+   "domain": "general",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "supplement",
+   "en": [
+    "supplement",
+    "dietary supplement"
+   ],
+   "senses": [
+    {
+     "vi": "thực phẩm bổ sung"
+    }
+   ],
+   "domain": "drug",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "calcium",
+   "en": [
+    "calcium"
+   ],
+   "senses": [
+    {
+     "vi": "canxi"
+    }
+   ],
+   "domain": "drug",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "potassium",
+   "en": [
+    "potassium"
+   ],
+   "senses": [
+    {
+     "vi": "kali"
+    }
+   ],
+   "domain": "drug",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "fish_oil",
+   "en": [
+    "fish oil",
+    "omega 3",
+    "omega-3"
+   ],
+   "senses": [
+    {
+     "vi": "dầu cá"
+    }
+   ],
+   "domain": "drug",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  },
+  {
+   "id": "caffeine",
+   "en": [
+    "caffeine"
+   ],
+   "senses": [
+    {
+     "vi": "cafein"
+    }
+   ],
+   "domain": "drug",
+   "sources": [
+    "curated"
+   ],
+   "status": "draft",
+   "author": "AI soạn nháp từ prompt v10"
+  }
+ ]
+}

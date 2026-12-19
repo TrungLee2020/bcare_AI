@@ -133,6 +133,7 @@ def build_messages(
     context: ConversationContext | None = None,
     health_context: str | None = None,
     document_context: str | None = None,
+    term_hints: str | None = None,
 ) -> list[dict]:
     """
     Câu hỏi của user được bọc trong <user_question> và đặt ở user turn riêng.
@@ -212,6 +213,12 @@ def build_messages(
             }
         )
 
+    if term_hints:
+        # Nghĩa đã duyệt của các từ tiếng Anh trong câu hỏi (app/services/glossary.py):
+        # nội dung đáng tin nên ở lượt hệ thống; đặt ngay trước câu hỏi để phần
+        # đầu prompt không đổi giữa các lượt (prompt caching).
+        messages.append({"role": "system", "content": fence("term_hints", term_hints)})
+
     messages.append({"role": "user", "content": _as_question(content)})
     return messages
 
@@ -223,6 +230,7 @@ async def generate(
     model: str | None = None,
     health_context: str | None = None,
     document_context: str | None = None,
+    term_hints: str | None = None,
 ) -> Generation:
     """Gọi OpenAI và parse ra ChatAnswer kèm token usage. Lỗi mạng/API được ném
     lên cho caller xử lý (retry ở tầng dưới, dead-letter ở consumer)."""
@@ -231,7 +239,7 @@ async def generate(
     completion = await _with_retry(
         lambda: get_openai().chat.completions.create(
             model=model,
-            messages=build_messages(content, version, context, health_context, document_context),
+            messages=build_messages(content, version, context, health_context, document_context, term_hints),
             response_format=_response_format(),
             **_sampling_params(),
         )
