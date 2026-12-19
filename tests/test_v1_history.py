@@ -62,6 +62,17 @@ async def test_danh_sach_hoi_thoai_moi_hoat_dong_truoc(client):
     assert data["next_cursor"] is None
 
 
+async def test_preview_bo_ky_hieu_markdown(client):
+    """Câu trả lời là Markdown; ô preview một dòng không render nên phải bỏ
+    ký hiệu, giữ chữ."""
+    answer = "**Huyết áp cao** cần theo dõi.\n\n- Đo huyết áp mỗi sáng.\n1. Giảm muối.\n## Lưu ý"
+    await turn(uuid4(), "Huyết áp cao phải làm sao?", answer=answer)
+    resp = await client.get("/v1/conversations", headers=auth())
+    assert resp.json()["conversations"][0]["preview"] == (
+        "Huyết áp cao cần theo dõi. Đo huyết áp mỗi sáng. Giảm muối. Lưu ý"
+    )
+
+
 async def test_khong_thay_hoi_thoai_cua_nguoi_khac(client):
     await turn(uuid4(), "câu của người khác", user_id=OTHER)
     resp = await client.get("/v1/conversations", headers=auth())

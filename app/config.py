@@ -94,7 +94,7 @@ class Settings(BaseSettings):
 
     # Prompt version đang chạy (file prompts/system_<version>.md).
     # Đổi prompt = đổi biến này, không cần sửa code.
-    prompt_version: str = "v9"
+    prompt_version: str = "v10"
     # Câu "chỉ tham khảo" App hiển thị cố định dưới mỗi tin của Bụt (KAN-134).
     chat_disclaimer: str = "Thông tin mang tính tham khảo, không thay thế khám chữa bệnh."
     # Bật khi App đã hiển thị `disclaimer`: Bụt thôi tự viết câu đó (bỏ khỏi
@@ -102,6 +102,12 @@ class Settings(BaseSettings):
     chat_disclaimer_in_app: bool = False
     # Chặn câu trả lời dài bất thường (dấu hiệu model lan man hoặc bị dẫn dắt)
     answer_max_chars: int = 2000
+    # Bảng thuật ngữ Anh–Việt (app/glossary_data/glossary.json): dò từ tiếng Anh
+    # trong câu hỏi, đưa nghĩa đã duyệt vào prompt. INCLUDE_DRAFTS chỉ để đo trên
+    # máy dev (dùng cả mục chưa duyệt), không bật trên server.
+    glossary_enabled: bool = False
+    glossary_include_drafts: bool = False
+    glossary_max_terms: int = 8
 
     # Postgres (lịch sử chat)
     database_url: str = "postgresql+asyncpg://bcare:bcare@localhost:5432/bcare"
@@ -236,6 +242,12 @@ class Settings(BaseSettings):
     # Cache kết quả đọc câu gõ (theo hash câu, không kèm user): trả lời câu hỏi
     # làm rõ hay nới bán kính không phải gọi model lại.
     facility_interpret_cache_seconds: int = 24 * 3600
+
+    # Kho kiến thức triệu chứng do bác sĩ duyệt (app/services/knowledge/).
+    # Tắt thì không đọc DB và mọi tra cứu trả None. Bản vừa publish được dùng
+    # chậm nhất sau KB_REFRESH_SECONDS.
+    kb_enabled: bool = False
+    kb_refresh_seconds: int = 300
 
     # Rollout dần
     rollout_enabled: bool = True

@@ -705,6 +705,15 @@ def _iso(value: datetime) -> str:
     return value.isoformat()
 
 
+# Ký hiệu Markdown trong câu trả lời của Bụt (system_v10): in đậm, đầu dòng
+# danh sách, tiêu đề. Ô preview là chữ một dòng, không render Markdown.
+_MARKDOWN_MARKS = re.compile(r"\*\*|__|^[ \t]*(?:[-*+•]|\d+[.)]|#{1,6})[ \t]+", re.MULTILINE)
+
+
+def _plain(text: str) -> str:
+    return _MARKDOWN_MARKS.sub("", text)
+
+
 def _clip(text: str, limit: int) -> str:
     text = " ".join(text.split())
     return text if len(text) <= limit else text[:limit].rstrip() + "…"
@@ -747,7 +756,7 @@ async def conversations(request: Request):
             {
                 "conversation_id": str(row.session_id),
                 "title": _clip(row.first.content or "Ảnh giấy tờ", TITLE_CHARS),
-                "preview": _clip(row.last.content, PREVIEW_CHARS),
+                "preview": _clip(_plain(row.last.content), PREVIEW_CHARS),
                 "message_count": row.message_count,
                 "created_at": _iso(row.first.created_at),
                 "updated_at": _iso(row.last.created_at),

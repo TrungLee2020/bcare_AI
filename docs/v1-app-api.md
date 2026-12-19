@@ -116,6 +116,14 @@ data: {"type":"done","conversation_id":"…","should_see_doctor":false,"follow_u
 {"reply":"…","conversation_id":"…","should_see_doctor":false,"follow_up_questions":[],"quota_remaining":1,"disclaimer":"Thông tin mang tính tham khảo, không thay thế khám chữa bệnh."}
 ```
 
+### Câu trả lời là Markdown (prompt v10)
+
+- `reply`, các `text` của `delta` nối lại, và `content` của tin `assistant` trong `GET /v1/conversations/{id}/messages` là **Markdown**. App render Markdown, không hiển thị chữ thô.
+- Bụt chỉ dùng: đoạn văn cách nhau một dòng trống, gạch đầu dòng `- `, danh sách đánh số `1.`, in đậm `**…**`. Không có tiêu đề, bảng, liên kết, ảnh, khối code, HTML. App nên vẫn chịu được các kiểu khác (hiển thị như chữ thường là đủ).
+- Render khi stream: một `delta` có thể cắt giữa cặp `**`; render lại từ toàn bộ chữ đã nhận, không render từng `delta` riêng.
+- Câu trả lời lưu trước khi bật v10 là chữ thường, vẫn hiển thị đúng khi render Markdown.
+- `follow_up_questions`, `title`, `preview` (danh sách hội thoại) là chữ thường, không Markdown. `preview` đã bỏ ký hiệu `**`, `- `, `1.`.
+
 ### Trường `disclaimer` (KAN-134)
 
 - Có ở response JSON của `POST /v1/chat`, ở event `done` của SSE, và ở mọi tin `assistant` trong `GET /v1/conversations/{id}/messages`. Mọi đường trả lời đều có (câu chào, khủng hoảng / cấp cứu, ảnh không kèm câu hỏi). Giá trị lấy từ cấu hình `CHAT_DISCLAIMER`, mặc định: "Thông tin mang tính tham khảo, không thay thế khám chữa bệnh."

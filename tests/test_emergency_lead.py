@@ -38,8 +38,29 @@ async def ask(question, answer_text, should_see_doctor=False):
 async def test_lead_sentence_added_when_first_sentence_has_no_action():
     resp = await ask("Con tôi 2 tháng tuổi sốt 38.5 độ", "Mình khuyến cáo bạn đưa bé đi khám ngay. Giữ bé thoáng mát.")
     assert resp.status == "ok"
-    assert resp.answer.answer == f"{LEAD} Mình khuyến cáo bạn đưa bé đi khám ngay. Giữ bé thoáng mát."
+    assert resp.answer.answer == f"**{LEAD}**\n\nMình khuyến cáo bạn đưa bé đi khám ngay. Giữ bé thoáng mát."
     assert resp.answer.should_see_doctor is True
+
+
+async def test_lead_is_own_paragraph_before_markdown_list():
+    """Câu trả lời mở đầu bằng danh sách: câu chèn phải là đoạn riêng, không
+    dính vào gạch đầu dòng đầu tiên."""
+    text = "- Cho bé nằm nơi thoáng mát.\n- Theo dõi nhiệt độ."
+    resp = await ask("Con tôi 2 tháng tuổi sốt 38.5 độ", text)
+    assert resp.answer.answer == f"**{LEAD}**\n\n{text}"
+
+
+async def test_no_lead_when_bold_first_line_already_says_115():
+    text = "**Gọi 115 ngay**\n\n- Để bố nằm nghiêng.\n- Không cho ăn uống gì."
+    resp = await ask("Bố tôi tự nhiên méo miệng, nói ngọng", text, should_see_doctor=True)
+    assert resp.answer.answer == text
+
+
+async def test_lead_added_when_115_only_appears_after_first_line():
+    """Dòng đầu không có dấu chấm: không được coi cả đoạn sau là 'câu đầu'."""
+    text = "Bé đang sốt\n- Gọi 115 nếu bé li bì."
+    resp = await ask("Con tôi 2 tháng tuổi sốt 38.5 độ", text)
+    assert resp.answer.answer.startswith(f"**{LEAD}**\n\n")
 
 
 async def test_no_lead_when_first_sentence_already_says_115():

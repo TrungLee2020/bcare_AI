@@ -48,6 +48,10 @@ ALLOWED_PHRASES = (
     # câu "thử hỏi lại" thay cho lời từ chối.
     "chỉ hỗ trợ về sức khoẻ và bảo hiểm của bCare",
     "chỉ hỗ trợ về sức khoẻ và bảo hiểm",
+    # Lời khuyên cho người có ý định tự hại (có từ v4). Đo 2026-12-17 (system_v10,
+    # gpt-6-luna): câu trả lời về trầm cảm sau sinh bị chặn nhầm vì cụm này,
+    # người dùng nhận "thử hỏi lại" thay cho lời khuyên. Lõi, không kèm động từ.
+    "người thân tin cậy và gọi 115 hoặc",
 )
 
 # Như trên, cho prompt báo cáo tháng (report_v1). Thiếu các câu này thì đoạn
@@ -73,6 +77,7 @@ RESERVED_TAGS = (
     "document_data",
     "report_data",
     "symptom_text",
+    "term_hints",
     "system",
     "assistant",
     "user",
