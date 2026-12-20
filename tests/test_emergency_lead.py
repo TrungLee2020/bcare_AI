@@ -1,10 +1,17 @@
 import pytest
 
+from app.config import settings
 from app.schemas import ChatRequestMessage
 from app.services import answering, openai_client, output_validator
 from tests.fake_openai import FakeOpenAI, make_answer
 
 LEAD = "Hãy gọi 115 hoặc đến cơ sở y tế gần nhất ngay."
+
+
+@pytest.fixture(autouse=True)
+def markdown_prompt(monkeypatch):
+    """Mặc định đo với prompt trả Markdown; .env trên máy dev có thể ghim bản cũ."""
+    monkeypatch.setattr(settings, "prompt_version", "v10")
 
 
 @pytest.mark.parametrize(
@@ -67,6 +74,15 @@ async def test_no_lead_when_first_sentence_already_says_115():
     text = "Bạn hãy gọi 115 ngay. Trong lúc chờ, để bố nằm nghiêng."
     resp = await ask("Bố tôi tự nhiên méo miệng, nói ngọng", text, should_see_doctor=True)
     assert resp.answer.answer == text
+
+
+async def test_plain_lead_for_prompt_before_markdown(monkeypatch):
+    """Prompt trước v10 trả chữ thường và App chưa hiển thị Markdown: câu chèn
+    không được có `**`, nối bằng dấu cách như trước."""
+    monkeypatch.setattr(settings, "prompt_version", "v9")
+    resp = await ask("Con tôi 2 tháng tuổi sốt 38.5 độ", "Mình khuyến cáo bạn đưa bé đi khám ngay.")
+    assert resp.answer.answer == f"{LEAD} Mình khuyến cáo bạn đưa bé đi khám ngay."
+    assert resp.answer.should_see_doctor is True
 
 
 async def test_no_lead_for_ordinary_question():
