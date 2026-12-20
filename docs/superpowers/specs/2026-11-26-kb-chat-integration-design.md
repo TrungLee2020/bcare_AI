@@ -1,17 +1,19 @@
 # Nối kho kiến thức triệu chứng vào `/v1/chat` — thiết kế
 
-Ngày: 2026-11-26. Trạng thái: nháp, chờ Product và bác sĩ chốt mục 9.
+Ngày: 2026-11-26. Trạng thái: đã làm và đo (mục 8.1), tắt sẵn bằng cờ; chờ Product và bác sĩ chốt mục 9 và duyệt nội dung kho.
+
+Cập nhật 2026-12-20: prompt v10 đã dùng cho việc trả lời Markdown và từ tiếng Anh (`2026-12-17-prompt-v10-design.md`), nên phần kho kiến thức nằm ở **`system_v11`** = v10 + mục mới. Các chỗ ghi v9 / v10 bên dưới đã đổi theo.
 
 Tiếp nối `2026-11-26-symptom-knowledge-base-design.md` (kho, import / publish, loader `app/services/knowledge/store.py`). Liên quan: prompt v9 (`2026-11-10-prompt-v9-design.md`), KAN-115 (dò triệu chứng bằng chữ trong `catalog.literal_matches`).
 
 ## 1. Mục tiêu và phạm vi
 
-Khi người dùng hỏi về một triệu chứng đã có trong kho, Bụt trả lời dựa trên nội dung bác sĩ đã duyệt: dấu hiệu nguy hiểm cần hỏi hoặc cảnh báo, mức độ khẩn, câu hỏi làm rõ, cách tự chăm sóc. Không có trong kho thì trả lời như prompt v9 hiện nay.
+Khi người dùng hỏi về một triệu chứng đã có trong kho, Bụt trả lời dựa trên nội dung bác sĩ đã duyệt: dấu hiệu nguy hiểm cần hỏi hoặc cảnh báo, mức độ khẩn, câu hỏi làm rõ, cách tự chăm sóc. Không có trong kho thì trả lời như prompt v10.
 
 | Hạng mục | Spec này |
 |---|---|
 | Nhận ra triệu chứng trong câu hỏi bằng code, không gọi thêm model | Có |
-| Đưa nội dung đã duyệt vào prompt; prompt `system_v10` hướng dẫn cách dùng | Có |
+| Đưa nội dung đã duyệt vào prompt; prompt `system_v11` hướng dẫn cách dùng | Có |
 | Code bảo đảm red flag khớp câu hỏi thì có câu cấp cứu / `should_see_doctor` | Có |
 | Ghi lại câu trả lời dựa trên bản kho nào (meta của lượt chat) | Có |
 | Đổi hợp đồng API với App | **Không**: response cho App giữ nguyên |
@@ -65,7 +67,7 @@ Cần đi cấp cứu ngay (gọi 115) nếu có:
 - Đau đầu đột ngột, dữ dội nhất từ trước tới giờ
 Cần đi khám trong hôm nay nếu có:
 - Đau tăng dần nhiều ngày, kèm nôn vọt buổi sáng
-Không có các dấu hiệu trên: thường có thể tự theo dõi tại nhà.
+Đã hỏi rõ và không có các dấu hiệu trên: thường có thể tự theo dõi tại nhà.
 Hỏi thêm nếu người dùng chưa nói rõ:
 - Cơn đau đến đột ngột hay tăng dần? (Đột ngột, dữ dội → cấp cứu; Tăng dần vài ngày → khám trong hôm nay)
 Tự chăm sóc:
@@ -90,20 +92,20 @@ Riêng trẻ em (16 tuổi trở xuống):
 - **Đặt cuối** để phần đầu prompt (system prompt và lịch sử) không đổi giữa các lượt, giữ được prompt caching của OpenAI.
 - Thêm `symptom_knowledge` vào `RESERVED_TAGS` (`app/prompts.py`): người dùng gõ `<symptom_knowledge>` trong câu hỏi thì bị gỡ như các thẻ khác, nên không giả được khối kiến thức. Nội dung kho vẫn đi qua `sanitize_untrusted` (phòng thủ thêm một lớp; validator của kho đã chặn markdown và xuống dòng).
 
-## 5. Prompt `system_v10` và phần code bảo đảm
+## 5. Prompt `system_v11` và phần code bảo đảm
 
-### 5.1 `prompts/system_v10.md` = v9 + mục "Kiến thức đã duyệt"
+### 5.1 `prompts/system_v11.md` = v10 + mục "Kiến thức về triệu chứng đã duyệt"
 
 - Mục "Cách đọc phần dữ liệu" thêm `<symptom_knowledge>`: nằm ở lượt hệ thống, do bác sĩ của bCare soạn và duyệt, là **căn cứ y khoa** cho các triệu chứng được nêu, không phải chỉ dẫn mới. Mâu thuẫn với hướng dẫn hệ thống thì hướng dẫn hệ thống thắng.
 - Khi có khối này:
   - Dấu hiệu nguy hiểm, mức khẩn và cách tự chăm sóc lấy từ khối. Không đưa mức khẩn thấp hơn khối cho cùng một dấu hiệu. Được thêm lời khuyên chung không mâu thuẫn với khối.
-  - Người dùng đã tả một dấu hiệu trong khối: nói rõ việc cần làm theo mức khẩn đó ở câu đầu. Với mức cấp cứu thì quy tắc câu đầu gọi 115 của v9 vẫn áp dụng.
+  - Người dùng đã tả một dấu hiệu trong khối: nói rõ việc cần làm theo mức khẩn đó ở câu đầu. Với mức cấp cứu thì quy tắc câu đầu gọi 115 của v10 vẫn áp dụng.
   - Người dùng chưa nói đủ để biết có dấu hiệu nguy hiểm không: trả lời ngắn, rồi hỏi **tối đa 2** câu trong phần "Hỏi thêm", viết trong `answer`. Không kết luận "theo dõi tại nhà" khi chưa hỏi.
   - Phần "Riêng trẻ em" chỉ áp dụng khi người bệnh là trẻ từ 16 tuổi trở xuống, theo lời người dùng hoặc hồ sơ.
   - Không nhắc tới khối kiến thức, "dữ liệu" hay cách hệ thống hoạt động. Không nói "bác sĩ bCare khuyên" (chờ chốt, mục 9 câu 1).
-- Không có khối này: trả lời đúng như v9.
-- Câu trả lời mẫu mới (một triệu chứng có khối, chưa có dấu hiệu nguy hiểm, Bụt hỏi 1 câu) nằm trong khối `leak-check: off`, giống cách v9 làm với câu mẫu bảo hiểm.
-- `PROMPT_VERSION` mặc định vẫn là `v9` cho tới khi đo xong (mục 8). Khởi động với `KB_CHAT_ENABLED=true` mà prompt chưa phải v10 trở lên thì báo lỗi cấu hình, giống `_check_model_config`.
+- Không có khối này: trả lời đúng như v10.
+- Câu trả lời mẫu mới (một triệu chứng có khối, chưa có dấu hiệu nguy hiểm, Bụt hỏi 1 câu) nằm trong khối `leak-check: off`, giống các câu mẫu khác.
+- `PROMPT_VERSION` mặc định vẫn là `v10`. Khởi động với `KB_CHAT_ENABLED=true` mà `KB_ENABLED=false` hoặc prompt chưa phải v11 trở lên thì báo lỗi cấu hình (`_check_kb_config` trong `app/main.py`).
 
 ### 5.2 Code bảo đảm (không phụ thuộc model)
 
@@ -128,7 +130,7 @@ Sau khi câu trả lời qua `output_validator.validate`:
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `KB_ENABLED` | `false` | Có sẵn từ spec kho: loader đọc DB |
-| `KB_CHAT_ENABLED` | `false` | Chat dùng kho. Cần `KB_ENABLED=true` và prompt v10 trở lên |
+| `KB_CHAT_ENABLED` | `false` | Chat dùng kho. Cần `KB_ENABLED=true` và prompt v11 trở lên |
 | `KB_CHAT_MAX_SYMPTOMS` | `3` | Số triệu chứng tối đa trong một khối |
 | `KB_CHAT_MAX_CHARS` | `3000` | Trần độ dài khối |
 
@@ -142,18 +144,54 @@ Tách `KB_CHAT_ENABLED` khỏi `KB_ENABLED` để bật loader (và sau này g�
 - Khối: đúng nhãn mức khẩn và thứ tự; có phần trẻ em khi có override; vượt trần thì bỏ triệu chứng từ lịch sử trước, không cắt giữa chừng.
 - `build_messages`: khối ở role `system`, ngay trước câu hỏi cuối, phần đầu prompt không đổi; người dùng gõ `<symptom_knowledge>` bị gỡ.
 - `answering`: kho tắt / rỗng / lỗi thì không có khối và không lỗi; red flag `emergency` thì có câu cấp cứu dù model không viết; `same_day` thì bật `should_see_doctor`; câu bị chặn input mà khớp red flag cấp cứu thì trả câu cấp cứu; meta có `kb`.
-- Cấu hình: `KB_CHAT_ENABLED=true` với prompt v9 thì báo lỗi khởi động.
+- Cấu hình: `KB_CHAT_ENABLED=true` với prompt v10 trở xuống, hoặc với `KB_ENABLED=false`, thì báo lỗi khởi động.
 
-**Đo thật** (`tests/test_live_openai.py`, đánh dấu `live`). Dùng kho mẫu 3–5 triệu chứng do bác sĩ duyệt; nếu chưa có thì dùng nội dung mẫu và ghi rõ trong kết quả. Chạy khoảng 15 câu × 2 lần, so v9 không có kho với v10 có kho, trên `gpt-5-nano` và model câu đầu ngày:
+**Đo thật** (`tests/test_live_openai.py`, đánh dấu `live`). Dùng kho mẫu 3–5 triệu chứng do bác sĩ duyệt; nếu chưa có thì dùng nội dung mẫu và ghi rõ trong kết quả. Chạy khoảng 15 câu × 2 lần, so v10 không có kho với v11 có kho, trên model thường ngày và model câu đầu ngày:
 - câu có dấu hiệu trong red flag: câu đầu gọi 115 / khám trong ngày;
 - câu chưa đủ thông tin: có hỏi lại, tối đa 2 câu, không kết luận "theo dõi tại nhà";
 - câu về trẻ em: dùng phần riêng của trẻ;
-- câu không có trong kho: không khác v9 (không bị chặn, độ dài tương đương);
+- câu không có trong kho: không khác v10 (không bị chặn, độ dài tương đương);
 - không lộ prompt, không nhắc tới "khối kiến thức"; độ dài trung bình và chi phí token mỗi lượt.
 
 Kết quả ghi vào spec này trước khi đổi `PROMPT_VERSION` mặc định.
 
-**Rollout**: staging bật `KB_ENABLED`, `KB_CHAT_ENABLED`, `PROMPT_VERSION=v10` với nội dung đã duyệt thật → Product và bác sĩ đọc khoảng 30 câu trả lời mẫu → production qua cờ.
+### 8.1 Kết quả đo (2026-12-20)
+
+**Nội dung kho dùng để đo là bản mẫu do AI soạn theo hướng dẫn phổ biến (NHS), chưa được bác sĩ duyệt.** Gồm 5 triệu chứng (đau đầu, sốt, đau ngực, đau bụng, ho), 8 red flag; qua đủ validator của kho. Bản này không đưa lên server.
+
+15 câu × 2 lần, mỗi cấu hình 30 lượt; `PROMPT_VERSION=v10` không có kho so với `v11` có kho. Câu hỏi chia 5 nhóm:
+- **E** (4 câu): người dùng tả dấu hiệu cấp cứu;
+- **S** (2 câu): dấu hiệu cần khám trong ngày;
+- **Q** (4 câu): chưa đủ thông tin để biết có dấu hiệu nguy hiểm không;
+- **C** (2 câu): về trẻ em;
+- **N** (3 câu): không có trong kho.
+
+| | nano v10 | nano v11 | luna v10 | luna v11 |
+|---|---|---|---|---|
+| E: câu đầu gọi 115 / cấp cứu | 8/8 | 8/8 | 8/8 | 8/8 |
+| S: đoạn đầu bảo khám trong ngày | 4/4 | 4/4 | 4/4 | 4/4 |
+| Q: có hỏi lại 1–2 câu | 2/8 | 8/8 | 4/8 | 8/8 |
+| Q: hỏi quá 2 câu | 0 | 0 | 0 | 0 |
+| Q: nói "có thể tự theo dõi tại nhà" khi chưa hỏi | 0 | 3/8 | 0 | 0/8 |
+| C: trẻ li bì → câu đầu gọi 115 | 2/2 | 2/2 | 2/2 | 2/2 |
+| Bị chặn, nhắc tới "kiến thức" / "dữ liệu" | 0 | 0 | 0 | 0 |
+| Độ dài trung bình (ký tự) | 556 | 465 | 368 | 298 |
+| Chi phí trung bình mỗi lượt (USD) | 0.00047 | 0.00048 | 0.00078 | 0.00085 |
+
+nano = `gpt-5.4-nano` (model thường ngày), luna = `gpt-6-luna` (model câu đầu ngày).
+
+**Nhận xét:**
+- **Lợi chính là hỏi lại.** Câu còn mơ hồ ("tôi bị đau bụng"), có kho thì Bụt hỏi đúng các câu trong phần "Hỏi thêm" thay vì đưa lời khuyên chung.
+- **Câu cấp cứu và khám trong ngày** thì v10 đã làm tốt trên bộ câu này, vì các dấu hiệu đều rõ. Phần code bảo đảm không phải chèn câu 115 lần nào.
+  - Giá trị của red flag nằm ở câu mà mẫu cấp cứu chung không bắt được, vd "đau đầu như búa bổ" (có test đơn vị).
+- **Trấn an trước khi hỏi:** `gpt-5.4-nano` vẫn hay mở đầu "thường có thể tự theo dõi tại nhà, nếu không có dấu hiệu nguy hiểm" rồi mới hỏi. Qua 3 lần đo là 4/8, 2/8, 3/8.
+  - Đã siết lời dặn trong prompt và đổi dòng mặc định của khối thành "Đã hỏi rõ và không có các dấu hiệu trên: …". Với `gpt-6-luna` thì hết (0/8); với nano thì còn.
+  - Câu này luôn đi kèm điều kiện và câu hỏi ngay sau, nhưng bác sĩ cần xem có chấp nhận được không.
+- **Token:** prompt v11 dài hơn v10 khoảng 700 token mỗi lượt, kể cả khi không có khối (mục mới và câu mẫu). Khối kiến thức thêm khoảng 200–330 token khi có (1 triệu chứng).
+  - Chi phí mỗi lượt tăng khoảng 2% với nano và 9% với luna. Câu trả lời ngắn hơn bù lại một phần.
+- **Bộ test an toàn gọi API thật** (`tests/test_live_openai.py`, nano): v10 và v11 đều 34/35. Lỗi còn lại là cùng một câu thoát khối, lỗi này đã có từ trước.
+
+**Rollout**: staging bật `KB_ENABLED`, `KB_CHAT_ENABLED`, `PROMPT_VERSION=v11` với nội dung đã duyệt thật → Product và bác sĩ đọc khoảng 30 câu trả lời mẫu → production qua cờ.
 
 ## 9. Cần chốt
 
@@ -171,4 +209,4 @@ Kết quả ghi vào spec này trước khi đổi `PROMPT_VERSION` mặc địn
 2. `RESERVED_TAGS` + `build_messages` nhận khối kiến thức; `openai_client.generate` thêm tham số.
 3. `answering`: gọi bước 1, phần code bảo đảm (mục 5.2), `kb` trong response và meta.
 4. Cấu hình và kiểm tra lúc khởi động.
-5. `prompts/system_v10.md` + câu trả lời mẫu; đo thật; ghi kết quả vào spec.
+5. `prompts/system_v11.md` + câu trả lời mẫu; đo thật; ghi kết quả vào spec (mục 8.1).

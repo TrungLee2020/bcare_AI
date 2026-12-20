@@ -141,15 +141,20 @@ def urgent_question(text: str) -> bool:
     return any(p.search(normalized) for p in _COMPILED_URGENT_QUESTION)
 
 
-def with_emergency_lead(question: str, answer: ChatAnswer, prompt_version: str) -> ChatAnswer:
+def with_emergency_lead(
+    question: str, answer: ChatAnswer, prompt_version: str, *, force: bool = False
+) -> ChatAnswer:
     """Câu hỏi cấp cứu mà câu đầu câu trả lời chưa bảo đi cấp cứu → chèn câu đó
     lên đầu và bật should_see_doctor. Không đụng phần còn lại.
 
     Từ system_v10 câu trả lời là Markdown: câu chèn là một đoạn in đậm riêng,
     cách phần sau một dòng trống — nối liền bằng dấu cách thì câu trả lời mở
     đầu bằng danh sách thành "…ngay. - Ý một" và App hiển thị vỡ dòng. Prompt
-    cũ hơn trả chữ thường: nối bằng dấu cách, không có `**`."""
-    if not urgent_question(question):
+    cũ hơn trả chữ thường: nối bằng dấu cách, không có `**`.
+
+    `force`: câu hỏi khớp red flag cấp cứu của kho kiến thức (bác sĩ đã duyệt),
+    áp dụng như câu hỏi cấp cứu dù mẫu `urgent_question` không bắt được."""
+    if not (force or urgent_question(question)):
         return answer
     # Ranh giới câu đầu: dấu kết câu hoặc xuống dòng (dòng đầu là một ý riêng).
     first = re.split(r"(?<=[.!?:])\s+|\n", answer.answer.strip(), maxsplit=1)[0]

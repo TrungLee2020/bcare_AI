@@ -205,6 +205,9 @@ class ChatResponseMessage(BaseModel):
     detail: str = ""
     # Token đã dùng + chi phí ước tính của lượt này (rỗng nếu không gọi API)
     usage: dict = Field(default_factory=dict)
+    # Câu trả lời dựa trên bản kho kiến thức nào: {"version", "symptoms",
+    # "red_flags"}; rỗng khi không dùng kho. Ghi vào meta lịch sử, không gửi App.
+    kb: dict = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 

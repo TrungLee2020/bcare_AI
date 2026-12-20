@@ -72,6 +72,9 @@ class SymptomKnowledge:
 class Snapshot:
     # (key, age_group) → nội dung đã gộp
     symptoms: Mapping[tuple[str, str], SymptomKnowledge] = field(default_factory=lambda: MappingProxyType({}))
+    # Mọi red flag hợp lệ đang publish, kể cả red flag chưa gắn vào triệu chứng
+    # nào: chat dò red flag trên câu hỏi mà không cần biết triệu chứng.
+    red_flags: Mapping[str, RedFlag] = field(default_factory=lambda: MappingProxyType({}))
     # id lớn nhất trong kb_audit_log lúc đọc: mọi approve / rollback / retire
     # đều thêm một dòng, nên giá trị này cho biết đang dùng trạng thái nào.
     version: str = ""
@@ -117,7 +120,7 @@ async def get() -> Snapshot:
                              current.version if current else "-")
             # Thử lại sau một chu kỳ, không phải ở mọi lượt đọc.
             base = current or EMPTY
-            _snapshot = Snapshot(base.symptoms, base.version, time.monotonic())
+            _snapshot = Snapshot(base.symptoms, base.red_flags, base.version, time.monotonic())
         return _snapshot
 
 
@@ -154,6 +157,10 @@ def build(contents: dict[admin.ItemRef, dict], sources: dict[str, dict], version
             contents.pop((kind, key))
 
     red_flags = {k: RedFlagContent.model_validate(c) for (kind, k), c in contents.items() if kind == "red_flag"}
+    resolved = {
+        rid: RedFlag(rid, rf.text, rf.urgency, rf.emergency_kind, tuple(rf.keywords_unaccented))
+        for rid, rf in sorted(red_flags.items())
+    }
     parsed_sources = {sid: SourceRecord.model_validate(raw) for sid, raw in sources.items()}
     merged: dict[tuple[str, str], SymptomKnowledge] = {}
     for (kind, key), content in contents.items():
@@ -161,13 +168,13 @@ def build(contents: dict[admin.ItemRef, dict], sources: dict[str, dict], version
             continue
         symptom = SymptomContent.model_validate(content)
         for age_group in AGE_GROUPS:
-            merged[(key, age_group)] = _merge(key, symptom, age_group, red_flags, parsed_sources)
-    return Snapshot(MappingProxyType(merged), version, time.monotonic())
+            merged[(key, age_group)] = _merge(key, symptom, age_group, red_flags, resolved, parsed_sources)
+    return Snapshot(MappingProxyType(merged), MappingProxyType(resolved), version, time.monotonic())
 
 
 def _merge(
     key: str, s: SymptomContent, age_group: str,
-    red_flags: dict[str, RedFlagContent], sources: dict[str, SourceRecord],
+    red_flags: dict[str, RedFlagContent], resolved: dict[str, RedFlag], sources: dict[str, SourceRecord],
 ) -> SymptomKnowledge:
     override = s.age_overrides.get(age_group)
     rf_ids = list(s.triage.red_flags) + (list(override.red_flags_add) if override else [])
@@ -178,11 +185,7 @@ def _merge(
         name=catalog.symptom_name(key),
         age_group=age_group,
         default_urgency=default,
-        red_flags=tuple(
-            RedFlag(rid, rf.text, rf.urgency, rf.emergency_kind, tuple(rf.keywords_unaccented))
-            for rid in rf_ids
-            if age_group in (rf := red_flags[rid]).age_groups
-        ),
+        red_flags=tuple(resolved[rid] for rid in rf_ids if age_group in red_flags[rid].age_groups),
         escalations=tuple(escalations),
         questions=tuple(s.questions),
         self_care=tuple(s.self_care),

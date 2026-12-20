@@ -9,6 +9,7 @@ from app.api import v1
 from app.api.chat import router as chat_router
 from app.sse.stream import router as sse_router
 from app.config import settings
+from app.prompts import version_number
 from app.db.session import start_db, stop_db
 from app.kafka import consumer, response_consumer
 from app.kafka.topics import verify_production_topics
@@ -91,6 +92,25 @@ def _check_model_config() -> None:
             )
 
 
+# Prompt đầu tiên biết đọc khối <symptom_knowledge>.
+KB_CHAT_MIN_SYSTEM_VERSION = 11
+
+
+def _check_kb_config() -> None:
+    """Bật chat dùng kho mà thiếu loader hoặc prompt chưa biết đọc khối kiến
+    thức thì chết lúc khởi động: model sẽ nhận một khối nó không được dặn cách
+    dùng."""
+    if not settings.kb_chat_enabled:
+        return
+    if not settings.kb_enabled:
+        raise RuntimeError("KB_CHAT_ENABLED=true cần KB_ENABLED=true (loader đọc kho từ DB).")
+    if version_number(settings.prompt_version) < KB_CHAT_MIN_SYSTEM_VERSION:
+        raise RuntimeError(
+            f"KB_CHAT_ENABLED=true cần PROMPT_VERSION từ v{KB_CHAT_MIN_SYSTEM_VERSION} trở lên "
+            f"(đang là {settings.prompt_version}): prompt cũ không biết dùng khối kiến thức."
+        )
+
+
 def _check_auth_config() -> None:
     """Fail-closed: bật auth mà quên đặt secret thì phải chết ngay lúc khởi
     động, chứ không phải chạy ngon lành rồi chấp nhận mọi token."""
@@ -125,6 +145,7 @@ def _check_auth_config() -> None:
 async def lifespan(app: FastAPI):
     _check_auth_config()
     _check_model_config()
+    _check_kb_config()
     if settings.app_env == "production":
         _check_production_config()
         await verify_production_topics()
