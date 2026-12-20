@@ -78,6 +78,7 @@ RESERVED_TAGS = (
     "report_data",
     "symptom_text",
     "term_hints",
+    "symptom_knowledge",
     "system",
     "assistant",
     "user",
@@ -141,6 +142,21 @@ def fence(
     if sanitize:
         content = sanitize_untrusted(content)
     return f"<{tag}>\n{clip(content.strip(), max_chars)}\n</{tag}>"
+
+def version_number(version: str) -> int:
+    """"v10" -> 10; không đọc được -> 0."""
+    m = re.fullmatch(r"v(\d+)", version.strip().lower())
+    return int(m.group(1)) if m else 0
+
+
+# Từ system_v10 câu trả lời là Markdown; prompt cũ hơn trả chữ thường, App chưa
+# hiển thị Markdown thì không được chèn `**` vào câu trả lời của chúng.
+MARKDOWN_MIN_SYSTEM_VERSION = 10
+
+
+def answers_in_markdown(version: str) -> bool:
+    return version_number(version) >= MARKDOWN_MIN_SYSTEM_VERSION
+
 
 @lru_cache(maxsize=16)
 def load_prompt(kind: str, version: str) -> str:

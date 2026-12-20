@@ -95,6 +95,14 @@ async def test_red_flag_chi_ap_dung_dung_nhom_tuoi(db_maker, tmp_path):
     assert "rf_chest_radiating" not in ids((await store.get_symptom("headache", "child")).red_flags)
 
 
+async def test_snapshot_giu_moi_red_flag_dang_publish(db_maker, tmp_path):
+    """Chat dò red flag trên toàn kho, không chỉ trong triệu chứng đã nhận ra."""
+    await publish_sample(tmp_path)
+    red_flags = (await store.get()).red_flags
+    assert sorted(red_flags) == ["rf_child_lethargy", "rf_thunderclap_headache"]
+    assert red_flags["rf_child_lethargy"].urgency == "emergency"
+
+
 async def test_ban_nhap_chua_duoc_dung(db_maker, tmp_path):
     await import_rows(tmp_path, sample_rows())
     assert await store.get_symptom("headache", "adult") is None

@@ -248,6 +248,12 @@ class Settings(BaseSettings):
     # chậm nhất sau KB_REFRESH_SECONDS.
     kb_enabled: bool = False
     kb_refresh_seconds: int = 300
+    # /v1/chat dùng kho (docs/superpowers/specs/2026-11-26-kb-chat-integration-design.md).
+    # Cần KB_ENABLED=true và prompt v11+ (kiểm lúc khởi động, app/main.py). Tách cờ để bật loader mà chưa đổi câu trả lời chat.
+    kb_chat_enabled: bool = False
+    kb_chat_max_symptoms: int = 3
+    # Trần độ dài khối kiến thức trong prompt (~1.000 token)
+    kb_chat_max_chars: int = 3000
 
     # Rollout dần
     rollout_enabled: bool = True

@@ -11,6 +11,7 @@ from app.db.repository import ConversationContext
 from app.schemas import ChatAnswer, ChatRequestMessage, ChatResponseMessage
 from app import metrics
 from app.services import cost, glossary, input_filter, openai_client, output_validator
+from app.services.knowledge import chat as kb_chat
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,10 @@ async def answer_question(
     version = settings.prompt_version
     model = model or settings.openai_model
 
+    # Kho kiến thức do bác sĩ duyệt (KB_CHAT_ENABLED). Dò cả khi câu hỏi sắp bị
+    # chặn: câu bị chặn mà khớp red flag cấp cứu vẫn phải được bảo đi cấp cứu.
+    kb = await kb_chat.for_question(message.content, _previous_questions(context))
+
     def _response(
         answer: ChatAnswer, status: str, detail: str = "", usage: dict | None = None
     ) -> ChatResponseMessage:
@@ -54,6 +59,7 @@ async def answer_question(
             model=model,
             detail=detail,
             usage=usage or {},
+            kb=kb.meta if kb else {},
         )
 
     verdict = input_filter.check(message.content)
@@ -75,7 +81,7 @@ async def answer_question(
         # input_filter), và cái giá của việc im lặng ở đây quá đắt.
         blocked = (
             output_validator.EMERGENCY_FALLBACK_ANSWER
-            if output_validator.mentions_emergency(message.content)
+            if output_validator.mentions_emergency(message.content) or (kb and kb.emergency)
             else BLOCKED_ANSWER
         )
         return _response(blocked, "blocked", ",".join(verdict.reasons))
@@ -99,9 +105,12 @@ async def answer_question(
             "glossary request_id=%s terms=%s version=%s", message.request_id, hints.term_ids, hints.version
         )
 
+    if kb:
+        _record_kb(message, kb)
+
     generation = await openai_client.generate(
         message.content, version, context, model, health_context, document_context,
-        hints.text if hints else None,
+        hints.text if hints else None, kb.text if kb else None,
     )
     usage = cost.record(generation.usage, model)
 
@@ -113,9 +122,16 @@ async def answer_question(
             outcome.reasons,
         )
         metrics.incr("output_blocked")
-        return _response(outcome.answer, "blocked", outcome.detail, usage)
+        answer = output_validator.EMERGENCY_FALLBACK_ANSWER if kb and kb.emergency else outcome.answer
+        return _response(answer, "blocked", outcome.detail, usage)
 
-    outcome.answer = output_validator.with_emergency_lead(message.content, outcome.answer)
+    # Phần code bảo đảm, không phụ thuộc model: red flag cấp cứu khớp câu hỏi
+    # thì câu đầu phải bảo đi cấp cứu; khám trong ngày thì bật should_see_doctor.
+    outcome.answer = output_validator.with_emergency_lead(
+        message.content, outcome.answer, version, force=bool(kb and kb.emergency)
+    )
+    if kb and kb.same_day and not outcome.answer.should_see_doctor:
+        outcome.answer = outcome.answer.model_copy(update={"should_see_doctor": True})
 
     claims = output_validator.absolute_claims(outcome.answer.answer)
     if claims:
@@ -126,6 +142,28 @@ async def answer_question(
         logger.info("Câu trả lời có cụm tuyệt đối request_id=%s patterns=%s", message.request_id, claims)
 
     return _response(outcome.answer, "ok", usage=usage)
+
+
+def _previous_questions(context: ConversationContext | None) -> list[str]:
+    """Câu hỏi trước của phiên, mới nhất trước (để nhận triệu chứng người dùng
+    nói từ lượt trước mà câu đang hỏi không nhắc lại)."""
+    if context is None:
+        return []
+    return [m.content for m in reversed(context.recent) if m.role == "user" and m.content]
+
+
+def _record_kb(message: ChatRequestMessage, kb: kb_chat.KbContext) -> None:
+    if kb.text:
+        metrics.incr("kb_chat_block_added")
+    if kb.emergency:
+        metrics.incr("kb_chat_red_flag_emergency")
+    if kb.same_day:
+        metrics.incr("kb_chat_red_flag_same_day")
+    # Không log câu hỏi.
+    logger.info(
+        "kb_chat request_id=%s symptoms=%s red_flags=%s version=%s chars=%s",
+        message.request_id, list(kb.symptoms), [rf.id for rf in kb.red_flags], kb.version, len(kb.text),
+    )
 
 
 ERROR_ANSWER = ChatAnswer(

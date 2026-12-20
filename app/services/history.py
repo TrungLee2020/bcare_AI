@@ -72,6 +72,7 @@ async def record_turn(
                 # App mở lại hội thoại thì hiện lại gợi ý của lượt cuối.
                 "follow_up_questions": response.answer.follow_up_questions,
                 "detail": response.detail,
+                **({"kb": response.kb} if response.kb else {}),
             },
         )
 

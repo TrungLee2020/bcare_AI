@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from app import metrics
 from app.config import settings
-from app.prompts import leaked_shingles
+from app.prompts import answers_in_markdown, leaked_shingles
 from app.schemas import ChatAnswer
 from app.services.input_filter import normalize
 
@@ -141,23 +141,31 @@ def urgent_question(text: str) -> bool:
     return any(p.search(normalized) for p in _COMPILED_URGENT_QUESTION)
 
 
-def with_emergency_lead(question: str, answer: ChatAnswer) -> ChatAnswer:
+def with_emergency_lead(
+    question: str, answer: ChatAnswer, prompt_version: str, *, force: bool = False
+) -> ChatAnswer:
     """Câu hỏi cấp cứu mà câu đầu câu trả lời chưa bảo đi cấp cứu → chèn câu đó
     lên đầu và bật should_see_doctor. Không đụng phần còn lại.
 
-    Câu trả lời là Markdown (system_v10): câu chèn là một đoạn in đậm riêng,
+    Từ system_v10 câu trả lời là Markdown: câu chèn là một đoạn in đậm riêng,
     cách phần sau một dòng trống — nối liền bằng dấu cách thì câu trả lời mở
-    đầu bằng danh sách thành "…ngay. - Ý một" và App hiển thị vỡ dòng."""
-    if not urgent_question(question):
+    đầu bằng danh sách thành "…ngay. - Ý một" và App hiển thị vỡ dòng. Prompt
+    cũ hơn trả chữ thường: nối bằng dấu cách, không có `**`.
+
+    `force`: câu hỏi khớp red flag cấp cứu của kho kiến thức (bác sĩ đã duyệt),
+    áp dụng như câu hỏi cấp cứu dù mẫu `urgent_question` không bắt được."""
+    if not (force or urgent_question(question)):
         return answer
     # Ranh giới câu đầu: dấu kết câu hoặc xuống dòng (dòng đầu là một ý riêng).
     first = re.split(r"(?<=[.!?:])\s+|\n", answer.answer.strip(), maxsplit=1)[0]
     if _EMERGENCY_ACTION.search(normalize(first)):
         return answer if answer.should_see_doctor else answer.model_copy(update={"should_see_doctor": True})
     metrics.incr("emergency_lead_added")
-    return answer.model_copy(
-        update={"answer": f"**{EMERGENCY_LEAD}**\n\n{answer.answer.strip()}", "should_see_doctor": True}
-    )
+    if answers_in_markdown(prompt_version):
+        text = f"**{EMERGENCY_LEAD}**\n\n{answer.answer.strip()}"
+    else:
+        text = f"{EMERGENCY_LEAD} {answer.answer.strip()}"
+    return answer.model_copy(update={"answer": text, "should_see_doctor": True})
 
 
 def mentions_emergency(text: str) -> bool:
