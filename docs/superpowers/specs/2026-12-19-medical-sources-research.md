@@ -28,7 +28,7 @@ Không phải ý kiến pháp lý: phần bản quyền ở đây là đọc đi
 - 132 văn bản còn hiệu lực theo rà soát của Sở Y tế TP.HCM. Theo chuyên khoa: Truyền nhiễm 26, Hô hấp 9, Nhi 9, Ung bướu 9, Ký sinh trùng 8, Tiêu hoá - Gan mật 7, Nội tiết - Dinh dưỡng 7, Tim mạch 6, Bệnh lây truyền qua đường tình dục 6, Tâm thần 5, Da liễu 5, còn lại 1–4 mỗi khoa. Theo năm: 32 văn bản trước 2015, 100 văn bản từ 2015 (2022 nhiều nhất: 20).
 - Mỗi dòng có số hiệu, ngày, tên tài liệu: đủ để tìm toàn văn ở nguồn chính thức.
 - `robots.txt` (UTF-16): `User-agent: * / Disallow: /`. Không chạy bot trên trang này. Đọc danh mục bằng tay khi Sở cập nhật (trang ghi "đến tháng 11 năm 2026": có cập nhật định kỳ).
-- Danh mục đã tách (132 dòng, chuyên khoa, số hiệu, tên) để ở scratchpad nghiên cứu; đưa vào repo khi bắt đầu làm.
+- Danh mục đã tách (132 dòng, chuyên khoa, số hiệu, tên) ở `data/raw/medinet/medinet_list.json` (chỉ có trên máy, không commit; xem `data/README.md`).
 
 Nguồn toàn văn: kcb.vn (Cục Quản lý Khám, chữa bệnh — vd `kcb.vn/upload/.../Truyen-nhiem-1.pdf`, robots cho phép `/upload/`), vbpl.vn (CSDL quốc gia văn bản pháp luật, `/FileData/` được phép), moh.gov.vn, cổng các Sở Y tế. Không dùng thuvienphapluat.vn / luatvietnam.vn làm nguồn nạp (nội dung đã biên tập lại, điều khoản sử dụng riêng, nhiều file sau tường phí).
 
