@@ -7,3 +7,7 @@ dev_chat.db
 .env.dev
 *.pem
 *.ppk
+
+# Dữ liệu nguồn tải về (MedlinePlus, Bộ Y tế, Dược thư): chỉ để ở máy, không commit
+data/*
+!data/README.md
